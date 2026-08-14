@@ -1,0 +1,65 @@
+# Adversarial agent review on every PR.
+#
+# Why this exists: the context that generated a change cannot judge it — it
+# will re-derive its own assumptions and call them verified. This workflow
+# reviews from a FRESH context, on every push, and always posts a summary
+# (silence is indistinguishable from "not run", so it must say "looks good"
+# explicitly when it finds nothing).
+#
+# Setup: add ANTHROPIC_API_KEY as a repository secret.
+# The allowlist below is deliberately read-only — the reviewer comments;
+# it never pushes, merges, or edits.
+#
+# Supply-chain note: for real use, pin third-party actions by commit SHA
+# (tag in a comment) — a moved tag runs arbitrary code in every PR check.
+
+name: Agent Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+jobs:
+  agent-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read # lets the reviewer read CI results on the PR
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          additional_permissions: |
+            actions: read
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in
+            ${{ github.repository }}.
+
+            Read the diff with `gh pr diff ${{ github.event.pull_request.number }}`
+            and open any files you need for context. If the repo has a spec for
+            this work (docs/specs/), review against it — spec deviations are
+            findings.
+
+            Hunt in this order: correctness bugs, races and concurrency (trace
+            cancel-vs-fire and retry-vs-supersede orderings both ways), time and
+            timezone edges, failure paths that swallow or misreport errors,
+            security, missing test coverage for the above, then performance.
+
+            For each finding: state the concrete failure scenario (inputs/state
+            → wrong outcome), not a style opinion. Leave inline comments on the
+            exact lines. Then ALWAYS post one top-level summary comment via
+            `gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "..."`
+            — on every run, including when the PR looks good (say so
+            explicitly). Never finish without posting it.
+          claude_args: |
+            --allowed-tools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*)"

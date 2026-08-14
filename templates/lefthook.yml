@@ -1,0 +1,14 @@
+# Pre-commit: auto-fix formatting/lint on STAGED files only and re-stage the
+# result; anything unfixable fails the commit — the same check CI runs, so a
+# green commit locally is a green gate remotely.
+#
+# Install: add `lefthook` as a dev dependency and run `lefthook install`
+# (wire it into your package manager's prepare/postinstall script so every
+# clone gets the hooks). Swap the run command for your formatter/linter.
+
+pre-commit:
+  jobs:
+    - name: format-and-lint
+      glob: "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json,jsonc,css,md}"
+      run: "{{formatter/linter with --fix, scoped to {staged_files}}}"
+      stage_fixed: true

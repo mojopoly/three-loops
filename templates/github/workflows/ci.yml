@@ -1,0 +1,55 @@
+# Fast deterministic gates. Everything here should finish in minutes and
+# fail for exactly one reason at a time. Slow suites (browser, integration)
+# belong in a separate workflow so these gates stay cheap on every push.
+#
+# Fill in the {{commands}} for your stack; delete what doesn't apply.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+
+    # Add service containers only when unit tests truly need them — the
+    # default posture is dependency-free tests that run without any.
+    # services:
+    #   postgres:
+    #     image: postgres:17-alpine
+    #     ...
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Toolchain setup — swap for your stack. Pin third-party actions by
+      # SHA (tag in a comment) for supply-chain safety.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          # cache: {{pnpm|npm|yarn}}
+
+      - name: Install
+        run: "{{pnpm install --frozen-lockfile}}"
+
+      - name: Format + lint
+        run: "{{pnpm lint:ci — a check, not a fix; the fix runs in the pre-commit hook}}"
+
+      - name: Typecheck
+        run: "{{pnpm typecheck}}"
+
+      - name: Unit tests (dependency-free)
+        # One line per package/suite so a failure names its owner.
+        # NOTE: new suites must be added here explicitly if your runner
+        # doesn't glob — "tests exist but never run in CI" is a silent hole
+        # worth an explicit check.
+        run: "{{pnpm test}}"
+
+      - name: Migration check
+        # If the project has migrations: apply them to a scratch DB and
+        # verify the journal/sequence is consistent (catches slot collisions
+        # between branches at PR time instead of promotion time).
+        run: "{{pnpm migrate && pnpm migrate:check}}"

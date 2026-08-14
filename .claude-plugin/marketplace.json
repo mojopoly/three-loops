@@ -1,0 +1,13 @@
+{
+	"name": "three-loops",
+	"owner": {
+		"name": "Cyrus E"
+	},
+	"plugins": [
+		{
+			"name": "three-loops",
+			"source": "./",
+			"description": "Skills for AI-powered development: precise specs in, live runtime verification under, adversarial review out."
+		}
+	]
+}
