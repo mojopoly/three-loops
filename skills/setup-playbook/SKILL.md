@@ -19,6 +19,11 @@ merge instead.
    - format + lint check, typecheck, and dependency-free unit tests
    - fill in the repo's real commands; delete the placeholder comments
    - gates must be FAST (minutes) — anything slow runs elsewhere
+   - **Expect the format/lint gate to FAIL on the existing default branch**
+     if the repo has only ever had pre-commit hooks: staged-files-only hooks
+     let unformatted content arrive via merges and web edits. Run the gates
+     against the default branch first and clear the drift in the install PR
+     itself, as its own commit — the gate must start green.
 
 3. **Agent review workflow** — from
    `templates/github/workflows/agent-review.yml`:
@@ -49,9 +54,17 @@ merge instead.
    a non-coding owner, fill it WITH them now (product principles, quality
    bar, ask-first list, risk posture) — it is the file that makes their
    judgment enforceable by agents and reviewers alike.
+   **If standing rules already live in-repo** (a rules section in CLAUDE.md,
+   a sacred-files list), do NOT create a duplicate: point the review
+   workflow's prompt at the existing sections by name and record them as
+   this repo's principles file. One source of truth beats the template.
 
-9. **Verify the installation**: run the gates locally; open a trivial PR if
-   the user agrees, and confirm the review workflow fires.
+9. **Verify the installation**: run the gates locally **under the repo's
+   pinned runtime** — read `.node-version` / `.tool-versions` / equivalent
+   and activate it explicitly (version managers often don't hook
+   non-interactive shells, and a stale global runtime fails in ways that
+   look like repo bugs). Then open a trivial PR if the user agrees, and
+   confirm the review workflow fires.
 
 ## Report
 
