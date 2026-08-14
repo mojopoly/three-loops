@@ -1,132 +1,135 @@
 # Three Loops
 
-A forkable playbook for AI-powered development.
+**The AI-coding playbook for product managers.**
+
+You have an agent and a repo. You don't read code. This playbook is how you
+ship production software anyway — not demos, not prototypes that die on
+contact with users. Shipped features.
 
 ## The thesis
 
-In agent-driven development, the agent types nearly all of the code. That part
-is close to free — and close to worthless on its own. A generated feature that
-compiles and passes its own tests can still schedule things at the wrong time,
-race against its own workers, or quietly break the one flow that matters.
+The agent writes essentially all of the code. That part is now close to
+free — and close to worthless on its own, because a generated feature that
+compiles and passes its own tests can still do the wrong thing at the wrong
+time for the wrong user.
 
-What decides quality is not the generation. It is the **three feedback loops
-you keep alive around it**:
+What decides quality is not the code. It is the **three feedback loops you
+keep alive around it** — and every one of them runs on instruments a product
+manager already holds:
 
-1. **Intent in** — the input to generation is a precise, interrogated spec (or
-   a working spike), not a vibe. Ambiguity in produces plausible-but-wrong out.
-2. **Reality under** — the code runs against real infrastructure the same day
-   it is written. A whole class of bugs (provider API quirks, container
-   config, retry semantics, timezone math, races) only exists at runtime and
-   can never be found by reading the diff.
-3. **Adversary out** — an independent reviewer (an agent in a fresh context,
-   wired into CI) challenges every change, and you **argue back** point by
-   point instead of bulk-accepting.
+1. **A contract going in.** You author the requirements in plain language,
+   with acceptance criteria checkable by *using the product* — never by
+   reading code.
+2. **The product in your hands, same day.** You drive every behavior you
+   specified, including the failure cases, the day it's built.
+3. **An adversary on the way out.** An independent AI reviewer challenges
+   every change in CI, and you arbitrate its findings in behavior terms.
 
-Remove any one loop and you get a recognizable failure mode:
+Drop a loop and you get a recognizable failure:
 
 | Missing loop | What ships |
 |---|---|
-| Intent | The wrong feature, beautifully built |
-| Reality | Integration bugs found by users |
-| Adversary | The generating context grading its own homework |
+| No contract | The wrong feature, beautifully built |
+| Never driven | Integration bugs, found by your users |
+| No adversary | The agent grading its own homework |
 
-## What's in this repo
+## Your workflow
 
 ```
-skills/         Agent skills implementing each loop (Claude Code format)
-templates/      Drop-in files: CI gates, agent review workflow, CLAUDE.md,
-                CONTEXT.md, ADRs, git hooks, dev tunnel script
-docs/           Conventions that make the loops stick
-PLAYBOOK.md     The per-feature operating manual
+/prd                write the contract: problem, stories, WHEN/SHALL criteria
+/spike              click 2–4 throwaway variations before committing to a design
+   ↓                agent proposes its technical plan — echoed in plain language
+/decompose          the plan becomes small tickets you can read like criteria
+/build-supervised   one task at a time; you approve on DEMONSTRATED behavior
+/verify-live        drive every criterion yourself, failure paths included
+/respond-to-review  the CI reviewer posts findings; you arbitrate, in hours
 ```
 
-### The skills, mapped to the loops
+The operating manual is **[docs/pm-onramp.md](docs/pm-onramp.md)** — including
+how to handle review findings you can't audit (convert them to behavior
+questions and demand a demonstration), when to skip ceremony, and the ten
+technical terms you'll actually meet.
+
+## The file you own
+
+**[`PRINCIPLES.md`](templates/PRINCIPLES.md)** is the governance file a
+non-coding owner authors entirely: your product principles (citable by the
+reviewer), your quality bar, and the **ask-first list** — the actions no
+agent may take without you (migrations, anything sent to real users, money).
+Agents read it every session. It is what makes your judgment enforceable
+instead of advisory.
+
+## What's in the repo
+
+```
+skills/          12 agent skills (Claude Code plugin format)
+templates/       PRINCIPLES.md, CLAUDE.md, CONTEXT.md, ADRs, CI gates,
+                 the agent-review workflow, git hooks, dev tunnel script
+docs/            pm-onramp.md, conventions.md
+PLAYBOOK.md      the full per-feature manual
+```
 
 | Loop | Skill | What it does |
 |---|---|---|
-| Intent | `/interrogate` | Interview until every open branch of a plan is resolved |
-| Intent | `/prd` | Plain-language PRD with checkable WHEN/SHALL acceptance criteria |
-| Intent | `/spike` | Throwaway prototype that becomes the spec |
-| Intent | `/spec` | Synthesize decisions into a written spec |
-| Intent | `/decompose` | Spec → shippable tickets, with a shared-resource collision check |
-| Reality | `/tdd` | Red-green-refactor for logic-heavy cores |
+| Contract | `/prd` | Plain-language PRD with checkable WHEN/SHALL acceptance criteria |
+| Contract | `/spike` | Throwaway prototype that becomes the spec |
+| Contract | `/interrogate` | Numbered-option interview until every open branch is resolved |
+| Contract | `/decompose` | Tickets + a shared-resource collision check |
 | Reality | `/build-supervised` | One task at a time, approved on demonstrated behavior |
-| Reality | `/verify-live` | Launch the real app and drive the change end to end |
-| Reality | `/diagnose` | Disciplined debugging loop when something breaks |
-| Adversary | `/respond-to-review` | Process review findings with judgment, point by point |
-| Continuity | `/handoff` | Compact a session for the next one |
-| Setup | `/setup-playbook` | Bootstrap a repo with the templates and gates |
+| Reality | `/verify-live` | Launch the real product and drive the change end to end |
+| Reality | `/tdd` | Test-first for the logic that fails silently (time, money, states) |
+| Reality | `/diagnose` | Disciplined debugging when something breaks |
+| Adversary | `/respond-to-review` | Every finding answered: accept, decline, or defer — with proof |
+| Continuity | `/handoff` | Hand a session to the next one without losing judgment |
+| Setup | `/setup-playbook` | Bootstrap any repo with the gates and templates |
+| (spec track) | `/spec` | The engineer-flavored contract, for when you want the how |
 
-## How to use it
-
-### Install as a plugin
+## Install
 
 ```
-/plugin marketplace add <your-fork-owner>/three-loops
+/plugin marketplace add mojopoly/three-loops
 /plugin install three-loops@three-loops
 ```
 
 Or copy `skills/` into your project's `.claude/skills/` and edit freely.
 
-### Stage 0 — throwaway / exploration
+Then, the day your project stops being throwaway — the trigger is the
+sentence *"I'd be annoyed if this broke"* — run `/setup-playbook`. It
+installs the CI gates, the adversarial review workflow (add your
+`ANTHROPIC_API_KEY` as a repo secret to arm it), and sits with you to fill
+in `PRINCIPLES.md`. One day of setup; it pays back on the first PR.
 
-Use only `/interrogate` and `/spike`. No CI, no review bot, no ceremony —
-machinery on a throwaway is waste. A spike's deliverable is the **production
-note** at the top of its main file: what the real build needs (schema fields,
-statuses, jobs). The spike *is* the spec.
-
-### Stage 1 — the day it becomes real
-
-The trigger is one sentence: **"I'd be annoyed if this broke."** Usually the
-first real user or the first collaborator. That day, run `/setup-playbook`:
-
-- CI gates: format, lint, typecheck, dependency-free unit tests
-- The agent review workflow (`templates/github/workflows/agent-review.yml`)
-- `CLAUDE.md` (agent operating rules) and `CONTEXT.md` (domain language,
-  invariants, shared-resource registry)
-- ADR directory, git hooks
-
-One day of setup. It pays back on the first PR.
-
-### Stage 2 — every feature after
-
-Follow [PLAYBOOK.md](PLAYBOOK.md). The short version:
-
-```
-interrogate/spike → spec → decompose → generate (small commits, tdd where it
-counts) → verify-live SAME DAY → let the reviewer challenge it → respond
-point by point → ship
-```
-
-## Operating without reading code
-
-The playbook has a first-class track for product managers and other
-non-coding operators — same three loops, different instruments. You author
-the contract in plain language (`/prd`), the build proceeds one demonstrated
-behavior at a time (`/build-supervised`), your standing rules live in a file
-you own (`templates/PRINCIPLES.md`), and review findings get arbitrated in
-behavior terms. Start at [docs/pm-onramp.md](docs/pm-onramp.md).
+Before that day: just `/prd` and `/spike`. Ceremony on a throwaway is waste.
 
 ## Anti-patterns this playbook exists to prevent
 
-- **Relay mode** — accepting every reviewer suggestion without judgment. If
-  you never decline a finding with a reason, the reviewer is your last line
-  of defense, and it will eventually miss.
-- **Big-bang commits** — one 2,000-line drop. Unreviewable, unbisectable.
+- **Relay mode** — approving every reviewer suggestion without judgment. If
+  you never decline a finding on product grounds, the reviewer has replaced
+  your judgment rather than informed it.
+- **Batched checkpoints** — "done with tasks 1–6!" Each unreviewed task
+  compounds drift into the next. One task, one demonstration, one go.
 - **Generated tests as proof** — the agent's tests passing proves the code
   matches the agent's understanding, which is exactly what's in question.
-  Only live verification and adversarial review test the understanding itself.
-- **Slow review loops** — findings answered in days rot into stale PRs.
-  Target hours.
-- **Uncoordinated shared-resource claims** — two branches claiming the same
-  migration slot, port, queue name, or enum value. `/decompose` checks this
-  explicitly; the registry in `CONTEXT.md` makes claims visible.
+  Only your driving and the adversary test the understanding itself.
+- **"Done" meaning "generated"** — code that has never executed is a draft,
+  whatever the demo video implies.
+- **Uncoordinated claims** — two workstreams silently claiming the same
+  migration slot or config name merge cleanly and break later. The registry
+  in `CONTEXT.md` and `/decompose`'s collision check exist for this.
+
+## If you do read code
+
+Everything here works at full engineering depth — `/spec` instead of `/prd`,
+diff-level review instead of behavior arbitration, the same gates and loops.
+[PLAYBOOK.md](PLAYBOOK.md) is the complete manual for both tracks. PMs and
+engineers can run the same playbook on the same repo; only the instruments
+differ.
 
 ## Philosophy in one line
 
-Let the agent write everything — and keep three human-owned loops alive:
-a precise spec going in, a real runtime underneath, and an adversarial
-review you argue with coming out.
+Let the agent write everything — and keep three loops you own: a contract
+going in, the product in your hands underneath, and an adversary you
+arbitrate on the way out.
 
 ## License
 
