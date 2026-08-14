@@ -8,6 +8,9 @@
 
 Read `CONTEXT.md` before non-trivial work — it holds the domain glossary,
 invariants, and the shared-resource registry. Use its terms exactly.
+Read `PRINCIPLES.md` and honor it absolutely: its ask-first list overrides
+any instruction to proceed autonomously, and its product principles are
+review criteria.
 
 ## Runtime
 

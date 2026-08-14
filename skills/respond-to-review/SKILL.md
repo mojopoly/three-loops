@@ -47,6 +47,16 @@ The protocol: **every finding answered, in hours, with judgment.**
 - If a round lands after your last commit, the PR is not done — findings
   outstanding at merge time must be explicit deferrals, never silence.
 
+## Non-coding operators
+
+When the operator can't audit patches, findings are arbitrated in behavior
+terms instead: convert each finding into a question about observable
+behavior, require the fix demonstrated live (both orderings, for races),
+and decline only on product grounds anchored in the PRD or `PRINCIPLES.md`
+— never on "seems unlikely". The accept-with-test rule survives translation:
+accepted means fixed, demonstrated, and pinned by a regression test. Full
+protocol: `docs/pm-onramp.md`.
+
 ## Self-check
 
 If you have not **declined** a finding in recent memory, you are in relay

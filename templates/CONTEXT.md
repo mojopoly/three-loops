@@ -39,6 +39,7 @@ in the same PR that claims.
 
 ## Pointers
 
-- Specs: `docs/specs/` · ADRs: `docs/adr/` · Handoffs: `docs/handoffs/`
+- Standing rules: `PRINCIPLES.md` (product principles, quality bar, ask-first list)
+- Specs & PRDs: `docs/specs/` · ADRs: `docs/adr/` · Handoffs: `docs/handoffs/`
 - {{Issue tracker link and ticket prefix}}
 - {{Dashboards, error tracker, log search}}

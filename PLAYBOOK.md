@@ -10,6 +10,7 @@ artifact, and a named skill. Skip a step only when you can say why.
 | Design question ("should this be X or Y?") | `/spike`, then decide |
 | UI/UX feature | `/spike` (variations), then step 2 with the spike as spec |
 | System/backend feature | `/interrogate` → `/spec` |
+| Product-framed feature / non-coding operator | `/prd` → plan echo → `/decompose` → `/build-supervised` (see `docs/pm-onramp.md`) |
 | Bug | `/diagnose` (skip to it directly) |
 | Trivial mechanical change | Just do it — small commit, gates still run |
 

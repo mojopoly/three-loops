@@ -16,8 +16,11 @@ any code exists, where a question costs seconds instead of a review round.
   "the worker dies after the row is claimed but before the job is queued —
   what should the user see?" beats "how should we handle errors?"
 - After each answer, update the open-branch list and say what it closed.
-- Offer a recommendation with each question when you have one. The user
-  should mostly be choosing, not authoring.
+- Offer a recommendation with each question when you have one — for open
+  decisions, as **numbered options with the recommendation marked and its
+  reason stated**. The user should mostly be choosing, not authoring.
+- Start from whatever material exists (notes, threads, a spike) and ask only
+  what it doesn't answer; arriving with nothing is equally fine.
 - Push back once when an answer creates a contradiction with an earlier one
   or with the codebase. Twice is nagging; note it and move on.
 

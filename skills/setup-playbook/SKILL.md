@@ -45,7 +45,12 @@ merge instead.
 7. **ADR directory** — `docs/adr/` with the template and ADR-0001 (from
    `templates/docs/adr/`).
 
-8. **Verify the installation**: run the gates locally; open a trivial PR if
+8. **`PRINCIPLES.md`** — from `templates/PRINCIPLES.md`. If the operator is
+   a non-coding owner, fill it WITH them now (product principles, quality
+   bar, ask-first list, risk posture) — it is the file that makes their
+   judgment enforceable by agents and reviewers alike.
+
+9. **Verify the installation**: run the gates locally; open a trivial PR if
    the user agrees, and confirm the review workflow fires.
 
 ## Report

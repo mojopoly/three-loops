@@ -45,10 +45,12 @@ PLAYBOOK.md     The per-feature operating manual
 | Loop | Skill | What it does |
 |---|---|---|
 | Intent | `/interrogate` | Interview until every open branch of a plan is resolved |
+| Intent | `/prd` | Plain-language PRD with checkable WHEN/SHALL acceptance criteria |
 | Intent | `/spike` | Throwaway prototype that becomes the spec |
 | Intent | `/spec` | Synthesize decisions into a written spec |
 | Intent | `/decompose` | Spec → shippable tickets, with a shared-resource collision check |
 | Reality | `/tdd` | Red-green-refactor for logic-heavy cores |
+| Reality | `/build-supervised` | One task at a time, approved on demonstrated behavior |
 | Reality | `/verify-live` | Launch the real app and drive the change end to end |
 | Reality | `/diagnose` | Disciplined debugging loop when something breaks |
 | Adversary | `/respond-to-review` | Process review findings with judgment, point by point |
@@ -95,6 +97,15 @@ interrogate/spike → spec → decompose → generate (small commits, tdd where 
 counts) → verify-live SAME DAY → let the reviewer challenge it → respond
 point by point → ship
 ```
+
+## Operating without reading code
+
+The playbook has a first-class track for product managers and other
+non-coding operators — same three loops, different instruments. You author
+the contract in plain language (`/prd`), the build proceeds one demonstrated
+behavior at a time (`/build-supervised`), your standing rules live in a file
+you own (`templates/PRINCIPLES.md`), and review findings get arbitrated in
+behavior terms. Start at [docs/pm-onramp.md](docs/pm-onramp.md).
 
 ## Anti-patterns this playbook exists to prevent
 
