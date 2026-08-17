@@ -11,6 +11,16 @@ on:
     branches: [main]
   pull_request:
 
+# Superseded runs stop burning minutes; one live result per ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only token: a compromised dependency running during install must
+# not be able to write with GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   gates:
     runs-on: ubuntu-latest

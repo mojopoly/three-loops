@@ -18,9 +18,25 @@ name: Agent Review
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
+  # Manual escape hatch: start a review via API when webhook delivery is
+  # degraded (GitHub incidents can silently drop pull_request events):
+  #   gh workflow run "Agent Review" --ref <branch> -f pr_number=<N>
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "PR number to review"
+        required: true
+
+# One review per PR at a time; a new push cancels the superseded run —
+# stale heads otherwise produce contradictory summaries and multiply spend.
+concurrency:
+  group: agent-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
 
 jobs:
   agent-review:
+    # Drafts skip (ready_for_review triggers on graduation); dispatch always runs.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,7 +49,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Always the PR's merge ref — on workflow_dispatch the default ref
+          # is the dispatched branch (typically main), which makes the
+          # reviewer read a tree that doesn't match the diff it reviews.
+          ref: refs/pull/${{ github.event.pull_request.number || inputs.pr_number }}/merge
+          # Full history so allowlisted git log/diff tools have parents;
+          # at depth 1 they error and the review silently degrades.
+          fetch-depth: 0
 
       - name: Review
         uses: anthropics/claude-code-action@v1
@@ -42,10 +64,10 @@ jobs:
           additional_permissions: |
             actions: read
           prompt: |
-            Review pull request #${{ github.event.pull_request.number }} in
+            Review pull request #${{ github.event.pull_request.number || inputs.pr_number }} in
             ${{ github.repository }}.
 
-            Read the diff with `gh pr diff ${{ github.event.pull_request.number }}`
+            Read the diff with `gh pr diff ${{ github.event.pull_request.number || inputs.pr_number }}`
             and open any files you need for context. If the repo has a spec for
             this work (docs/specs/), review against it — spec deviations are
             findings.
@@ -58,7 +80,7 @@ jobs:
             For each finding: state the concrete failure scenario (inputs/state
             → wrong outcome), not a style opinion. Leave inline comments on the
             exact lines. Then ALWAYS post one top-level summary comment via
-            `gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "..."`
+            `gh pr comment ${{ github.event.pull_request.number || inputs.pr_number }} --repo ${{ github.repository }} --body "..."`
             — on every run, including when the PR looks good (say so
             explicitly). Never finish without posting it.
           claude_args: |
