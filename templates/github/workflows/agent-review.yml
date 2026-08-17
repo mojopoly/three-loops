@@ -35,14 +35,19 @@ concurrency:
 
 jobs:
   agent-review:
-    # Drafts skip (ready_for_review triggers on graduation); dispatch always runs.
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    # Drafts skip (ready_for_review triggers on graduation); dispatch always
+    # runs. Same-repo only: fork runs get no secrets and a read-only token,
+    # so they'd fail with an uninformative red X.
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    # A hung agent otherwise holds a runner for the 6-hour default.
+    timeout-minutes: 30
+    # Least privilege: no issues:write (the reviewer files no issues), no
+    # id-token:write (OIDC is only for subscription auth; this authenticates
+    # with anthropic_api_key — restore it if you switch auth modes).
     permissions:
       contents: read
       pull-requests: write
-      issues: write
-      id-token: write
       actions: read # lets the reviewer read CI results on the PR
 
     steps:

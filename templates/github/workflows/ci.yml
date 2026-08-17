@@ -11,10 +11,12 @@ on:
     branches: [main]
   pull_request:
 
-# Superseded runs stop burning minutes; one live result per ref.
+# Superseded PR runs stop burning minutes — but every default-branch commit
+# keeps its own result: cancelling there leaves "was main green at X?"
+# unanswerable.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read-only token: a compromised dependency running during install must
 # not be able to write with GITHUB_TOKEN.
@@ -24,6 +26,8 @@ permissions:
 jobs:
   gates:
     runs-on: ubuntu-latest
+    # A hung suite fails in minutes, not the 6-hour runner default.
+    timeout-minutes: 15
 
     # Add service containers only when unit tests truly need them — the
     # default posture is dependency-free tests that run without any.
