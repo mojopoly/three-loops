@@ -49,10 +49,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Always the PR's merge ref — on workflow_dispatch the default ref
+          # Always the PR's HEAD ref — on workflow_dispatch the default ref
           # is the dispatched branch (typically main), which makes the
           # reviewer read a tree that doesn't match the diff it reviews.
-          ref: refs/pull/${{ github.event.pull_request.number || inputs.pr_number }}/merge
+          # head, not merge: refs/pull/N/merge is materialized lazily and
+          # doesn't reliably resolve outside pull_request events.
+          ref: refs/pull/${{ github.event.pull_request.number || inputs.pr_number }}/head
           # Full history so allowlisted git log/diff tools have parents;
           # at depth 1 they error and the review silently degrades.
           fetch-depth: 0
