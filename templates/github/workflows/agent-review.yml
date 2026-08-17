@@ -51,6 +51,24 @@ jobs:
       actions: read # lets the reviewer read CI results on the PR
 
     steps:
+      # workflow_dispatch skips the same-repo guard in the job `if` (the
+      # expression short-circuits), and pr_number is free text interpolated
+      # into the prompt — validate both before any checkout.
+      - name: Validate dispatch target
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          case "$PR_NUMBER" in
+            ''|*[!0-9]*) echo "pr_number must be numeric" >&2; exit 1 ;;
+          esac
+          head_repo=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --json headRepository,headRepositoryOwner \
+            --jq '.headRepositoryOwner.login + "/" + .headRepository.name')
+          [ "$head_repo" = "$GITHUB_REPOSITORY" ] || {
+            echo "refusing to review a fork head with secrets in env" >&2; exit 1; }
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -78,6 +96,13 @@ jobs:
             and open any files you need for context. If the repo has a spec for
             this work (docs/specs/), review against it — spec deviations are
             findings.
+
+            If this repo holds PII or other data that must not reach the
+            review model, exclude those paths STRUCTURALLY — a pathspec
+            exclusion on the diff command plus --disallowedTools on the
+            file tools — never as a prompt request alone: a full PR diff
+            carries excluded files' contents through any "do not open"
+            instruction, and available tools get used.
 
             Hunt in this order: correctness bugs, races and concurrency (trace
             cancel-vs-fire and retry-vs-supersede orderings both ways), time and
