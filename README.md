@@ -1,10 +1,15 @@
 # Three Loops
 
-**The AI-coding playbook for product managers.**
+**The AI coding playbook for product managers and the engineers who ship with them.**
 
-You have an agent and a repo. You don't read code. This playbook is how you
-ship production software anyway — not demos, not prototypes that die on
-contact with users. Shipped features.
+You have an agent and a repo. You don't have to read every line the agent
+writes. This playbook is how you ship production software anyway: not demos,
+not prototypes that die on contact with users. Shipped features.
+
+Built and run by [Cyrus Eslamian](https://www.linkedin.com/in/cyruseslamian/),
+AI product engineer, on three production codebases: a FastAPI and MCP service
+behind an eval gate, a Next.js and Supabase monorepo past 1,000 pull requests,
+and a Python county data pipeline.
 
 ## The thesis
 
